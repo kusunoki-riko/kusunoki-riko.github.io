@@ -347,7 +347,7 @@
         time.textContent = post.label;
         if (post.image) {
           var img = document.createElement("img");
-          img.src = post.image;
+          img.src = cdnUrl(post.image);
           img.alt = post.alt || "";
           link.appendChild(img);
         } else {
@@ -361,6 +361,39 @@
       });
     }).catch(function () {
       if (empty) empty.hidden = false;
+    });
+  }
+
+  var imageCdn = "https://cdn.jsdelivr.net/gh/kusunoki-riko/kusunoki-riko.github.io@master";
+
+  function cdnUrl(url) {
+    if (!url || location.hostname !== "kusunoki-riko.github.io") return url;
+    var absolute = new URL(url, location.href);
+    if (absolute.hostname !== "kusunoki-riko.github.io") return url;
+    if (!/\.(?:png|jpe?g|webp|gif|avif)$/i.test(absolute.pathname)) return url;
+    return imageCdn + absolute.pathname;
+  }
+
+  function rewriteCssImages(rules) {
+    Array.prototype.forEach.call(rules, function (rule) {
+      if (rule.cssRules) rewriteCssImages(rule.cssRules);
+      if (!rule.style || !rule.style.backgroundImage || rule.style.backgroundImage.indexOf("url(") === -1) return;
+      rule.style.backgroundImage = rule.style.backgroundImage.replace(/url\((['"]?)([^'")]+)\1\)/g, function (_, quote, src) {
+        return "url(\"" + cdnUrl(src) + "\")";
+      });
+    });
+  }
+
+  function initImageCdn() {
+    if (location.hostname !== "kusunoki-riko.github.io") return;
+    Array.prototype.forEach.call(document.images, function (img) {
+      var src = img.getAttribute("src");
+      if (src) img.src = cdnUrl(src);
+    });
+    Array.prototype.forEach.call(document.styleSheets, function (sheet) {
+      try {
+        if (sheet.cssRules) rewriteCssImages(sheet.cssRules);
+      } catch (error) {}
     });
   }
 
@@ -396,6 +429,7 @@
   }
 
   function init() {
+    initImageCdn();
     var updateProgress = initProgress();
     initChapter(updateProgress);
     initShelf();

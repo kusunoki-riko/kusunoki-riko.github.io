@@ -55,7 +55,7 @@ GitHub Pages 不会在服务器里把 Markdown 转成 HTML。仓库根目录有 
 - `images/icon.png`：页眉的小头像和浏览器图标。
 - `images/seal-nan.png`：篆书「楠」印的透明 PNG，首页与关于页共用。想换字，重新渲染一张同名图片即可。
 
-全站字体是霞鹜文楷，通过 jsDelivr 引入。
+全站字体是霞鹜文楷，通过 jsDelivr 引入。正式站 `kusunoki-riko.github.io` 上的图片也会改由 jsDelivr 读取，HTML 里仍写相对路径，本地预览不受影响。jsDelivr 按分支缓存，新图第一次打开时由它去 GitHub 取，改过的同名文件最多要等大约 12 小时。
 
 ## 字体与素材授权
 
