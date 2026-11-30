@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0e18">
-  <title>写真 — 楠理子</title>
-  <meta name="description" content="楠理子的写真。">
+  <title>望楠楼</title>
+  <meta name="description" content="楠理子的写真">
   <link rel="icon" href="../images/icon.png" type="image/png">
   <link rel="stylesheet" href="../css/style.css">
 </head>
@@ -20,31 +20,49 @@
       <nav class="nav" aria-label="站内">
         <a href="../readme.html">关于</a>
         <a href="../writing/index.html">书页</a>
-        <!-- <a href="index.html" aria-current="page">写真</a> -->
+        <a href="index.html" aria-current="page">写真</a>
       </nav>
     </header>
   </div>
 
   <main id="main" class="wrap">
-    <p class="draft-note">新增一张：把图片放进 <code>images/photos/</code>，再复制下面注释里的一格，改文件名和说明。放进照片后，删掉「还没有照片」那一句。写完也可以删掉这张纸条。</p>
-
     <header class="page-head">
-      <p class="kicker">写真</p>
-      <h1>看见的</h1>
-      <p class="lede">人、地方、随手留下的画面，都从这里看。</p>
+      <p class="kicker">PREVIEW</p>
+      <h1>望楠楼</h1>
+      <p class="lede">不知所谓的运行异常记录</p>
     </header>
 
-    <ul class="photo-grid">
-      <!--
-      <li>
-        <figure>
-          <img src="../images/photos/example.jpg" alt="这张照片里有什么">
-          <figcaption>标题 · 一句说明</figcaption>
-        </figure>
+    <section class="latest" aria-labelledby="latest-title">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Latest</p>
+          <h2 id="latest-title">最近更新</h2>
+        </div>
+      </div>
+      <ul class="latest-grid" data-latest></ul>
+      <p class="empty-shelf" data-latest-empty hidden>还没有写上日期的照片。</p>
+    </section>
+
+    <div class="section-head">
+      <div>
+        <p class="kicker">Category</p>
+        <h2 id="category-title">分栏</h2>
+      </div>
+    </div>
+    <ul class="entry-list">
+      <li class="entry">
+        <a href="riko/index.html">
+          <span class="kicker">Riko</span>
+          <strong>理子球</strong>
+        </a>
       </li>
-      -->
+      <li class="entry">
+        <a href="terra/index.html">
+          <span class="kicker">Terra</span>
+          <strong>泰拉球</strong>
+        </a>
+      </li>
     </ul>
-    <p class="empty-shelf">还没有照片。</p>
   </main>
 
   <footer class="site-footer">

@@ -745,16 +745,80 @@ p {
 .photo-grid img {
   width: 100%;
   aspect-ratio: 3 / 4;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
+  cursor: zoom-in;
+}
+
+.photo-lightbox {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.photo-lightbox::backdrop {
+  background: rgba(7, 9, 16, 0.86);
+}
+
+.photo-lightbox img {
+  display: block;
+  max-width: min(92vw, 72rem);
+  max-height: 86vh;
+  width: auto;
+  height: auto;
+  border-radius: var(--radius);
+  cursor: default;
+}
+
+.photo-lightbox-close {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.photo-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.photo-head-row h1 {
+  margin: 0;
+}
+
+.photo-head + .photo-grid,
+.photo-head + .empty-shelf {
+  margin-top: clamp(2.4rem, 5vw, 3.4rem);
 }
 
 .photo-grid figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
   color: var(--muted);
   font-size: 0.85rem;
   letter-spacing: 0.04em;
+}
+
+.photo-grid figcaption time {
+  flex: none;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
 }
 
 .empty-shelf {
@@ -770,8 +834,42 @@ p {
   margin-bottom: clamp(2.2rem, 5vw, 3.2rem);
 }
 
-.latest .toc:empty {
+.latest .toc:empty,
+.latest .latest-grid:empty {
   display: none;
+}
+
+.latest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.latest-grid a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.latest-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.latest-grid time {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
 .entry-list {
@@ -863,6 +961,10 @@ p {
 
 .page-head h1 {
   margin-bottom: 0.7rem;
+}
+
+.page-head .photo-head-row h1 {
+  margin-bottom: 0;
 }
 
 .page-head .lede {

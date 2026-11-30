@@ -268,7 +268,7 @@
     var parts = [];
     var up = here.length - shared;
     for (var i = 0; i < up; i += 1) parts.push("..");
-    return parts.concat(target.slice(shared)).join("/") || ".";
+    return (parts.concat(target.slice(shared)).join("/") || ".") + (url.hash || "");
   }
 
   function fetchShelfPosts(href) {
@@ -278,21 +278,40 @@
       return response.text();
     }).then(function (html) {
       var doc = new DOMParser().parseFromString(html, "text/html");
-      return Array.prototype.map.call(doc.querySelectorAll(".toc a[href]"), function (anchor) {
-        var time = anchor.querySelector("time[datetime]");
+      function datedPost(node, href) {
+        var time = node.querySelector("time[datetime]");
         if (!time) return null;
         var datetime = time.getAttribute("datetime") || "";
         if (!/^\d{4}-\d{2}-\d{2}$/.test(datetime)) return null;
-        var titleNode = anchor.querySelector("[data-title], span");
+        var titleNode = node.querySelector("[data-title]");
         var title = titleNode ? titleNode.textContent.replace(/\s+/g, " ").trim() : "";
+        if (!title) {
+          var img = node.querySelector("img");
+          title = img ? (img.getAttribute("alt") || "").replace(/\s+/g, " ").trim() : "";
+        }
         if (!title) return null;
         return {
           title: title,
           datetime: datetime,
           label: time.textContent.replace(/\s+/g, " ").trim() || datetime,
-          href: hrefFromPage(new URL(anchor.getAttribute("href"), shelf))
+          href: href
         };
-      }).filter(Boolean);
+      }
+      var posts = Array.prototype.map.call(doc.querySelectorAll(".toc a[href]"), function (anchor) {
+        return datedPost(anchor, hrefFromPage(new URL(anchor.getAttribute("href"), shelf)));
+      });
+      Array.prototype.forEach.call(doc.querySelectorAll(".photo-grid figure[id]"), function (figure) {
+        var target = new URL(shelf.href);
+        target.hash = figure.id;
+        var post = datedPost(figure, hrefFromPage(target));
+        var img = figure.querySelector("img");
+        if (post && img && img.getAttribute("src")) {
+          post.image = hrefFromPage(new URL(img.getAttribute("src"), shelf));
+          post.alt = img.getAttribute("alt") || post.title;
+        }
+        posts.push(post);
+      });
+      return posts.filter(Boolean);
     }).catch(function () {
       return [];
     });
@@ -314,7 +333,7 @@
         if (a.datetime === b.datetime) return 0;
         return a.datetime < b.datetime ? 1 : -1;
       });
-      posts = posts.slice(0, 8);
+      posts = posts.slice(0, 5);
       if (!posts.length) {
         if (empty) empty.hidden = false;
         return;
@@ -322,13 +341,20 @@
       posts.forEach(function (post) {
         var item = document.createElement("li");
         var link = document.createElement("a");
-        var title = document.createElement("span");
         var time = document.createElement("time");
         link.href = post.href;
-        title.textContent = post.title;
         time.dateTime = post.datetime;
         time.textContent = post.label;
-        link.appendChild(title);
+        if (post.image) {
+          var img = document.createElement("img");
+          img.src = post.image;
+          img.alt = post.alt || "";
+          link.appendChild(img);
+        } else {
+          var title = document.createElement("span");
+          title.textContent = post.title;
+          link.appendChild(title);
+        }
         link.appendChild(time);
         item.appendChild(link);
         list.appendChild(item);
@@ -338,12 +364,44 @@
     });
   }
 
+  function initLightbox() {
+    var grid = document.querySelector(".photo-grid");
+    if (!grid) return;
+    var dialog = document.createElement("dialog");
+    var close = document.createElement("button");
+    var img = document.createElement("img");
+    dialog.className = "photo-lightbox";
+    close.type = "button";
+    close.className = "photo-lightbox-close";
+    close.setAttribute("aria-label", "关闭");
+    close.textContent = "×";
+    dialog.appendChild(img);
+    dialog.appendChild(close);
+    document.body.appendChild(dialog);
+
+    grid.addEventListener("click", function (event) {
+      var source = event.target.closest(".photo-grid img");
+      if (!source) return;
+      img.src = source.currentSrc || source.src;
+      img.alt = source.alt || "";
+      dialog.showModal();
+    });
+
+    close.addEventListener("click", function () {
+      dialog.close();
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+
   function init() {
     var updateProgress = initProgress();
     initChapter(updateProgress);
     initShelf();
     initBlogTree();
     initLatest();
+    initLightbox();
   }
 
   if (document.readyState === "loading") {

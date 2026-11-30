@@ -45,8 +45,8 @@ GitHub Pages 不会在服务器里把 Markdown 转成 HTML。仓库根目录有 
 ### 新增一张写真
 
 1. 把图片放进 `images/photos/`。
-2. 打开 `photos/index.html`，按页顶纸条里的那一格，填上文件名和说明。
-3. 放进照片后，删掉「还没有照片」那一句。
+2. 人物照写进 `photos/riko/index.html`，风景照写进 `photos/terra/index.html`。各抄一格 `figure`，改文件名、说明和 `id`。
+3. `figcaption` 里加上 `<time datetime="2026-11-30">2026.11.30</time>` 后，写真首页会按日期用缩略图列进「最近更新」，最多五张。没有日期的照片不会出现。点详情页里的照片会在当前页弹出大图，点空白处或右上角关闭。
 
 ### 图片与字体
 
