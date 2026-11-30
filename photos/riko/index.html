@@ -92,6 +92,14 @@
       <p>楠家小筑</p>
     </div>
   </footer>
-  <script src="../../js/site.js"></script>
+  <script>
+    (function () {
+      var s = document.createElement("script");
+      s.src = location.hostname === "kusunoki-riko.github.io"
+        ? "https://cdn.jsdelivr.net/gh/kusunoki-riko/kusunoki-riko.github.io@master/js/site.js"
+        : "../../js/site.js";
+      document.body.appendChild(s);
+    })();
+  </script>
 </body>
 </html>
