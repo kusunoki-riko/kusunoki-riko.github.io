@@ -766,6 +766,14 @@ p {
 
 /* ---------- 条目卡片 ---------- */
 
+.latest {
+  margin-bottom: clamp(2.2rem, 5vw, 3.2rem);
+}
+
+.latest .toc:empty {
+  display: none;
+}
+
 .entry-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
