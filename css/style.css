@@ -889,19 +889,19 @@ p {
 
 /* ---------- 关于页 ---------- */
 
-.about-layout {
+.readme-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: clamp(2rem, 6vw, 5rem);
   align-items: start;
 }
 
-.about-head {
+.readme-head {
   position: sticky;
   top: 7rem;
 }
 
-.about-portrait {
+.readme-portrait {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -909,11 +909,11 @@ p {
   margin-top: 0.35rem;
 }
 
-.about-portrait img {
+.readme-portrait img {
   width: 100%;
 }
 
-.about-portrait h1 {
+.readme-portrait h1 {
   width: 100%;
   margin: 0.05rem 0 0;
   font-family: var(--sign);
@@ -924,7 +924,7 @@ p {
   text-align: center;
 }
 
-.about-seal {
+.readme-seal {
   position: relative;
   width: 4rem;
   height: 4rem;
@@ -938,7 +938,7 @@ p {
   user-select: none;
 }
 
-.about-seal img {
+.readme-seal img {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -950,34 +950,34 @@ p {
   object-fit: contain;
 }
 
-.about-body {
+.readme-body {
   max-width: 42rem;
   animation: rise 0.7s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-.about-body > p:not(.lede),
-.about-body li {
+.readme-body > p:not(.lede),
+.readme-body li {
   color: var(--ink-soft);
 }
 
-.about-body del {
+.readme-body del {
   color: var(--faint);
   text-decoration-thickness: 1px;
 }
 
-.about-likes {
+.readme-likes {
   margin: 0 0 1.15rem;
   padding: 0;
   list-style: none;
 }
 
-.about-likes li {
+.readme-likes li {
   position: relative;
   margin: 0 0 0.85rem;
   padding-left: 1.15em;
 }
 
-.about-likes li::before {
+.readme-likes li::before {
   content: "";
   position: absolute;
   left: 0.12em;
@@ -989,14 +989,14 @@ p {
   transform: rotate(45deg);
 }
 
-.about-verse {
+.readme-verse {
   color: var(--ink);
   letter-spacing: 0.08em;
 }
 
 /* ---------- 关于页下方的板块 ---------- */
 
-.about-boards {
+.readme-boards {
   display: flex;
   flex-direction: column;
   gap: clamp(2.2rem, 4vw, 3rem);
@@ -1005,7 +1005,7 @@ p {
   border-top: 1px solid var(--line);
 }
 
-.about-board .section-head {
+.readme-board .section-head {
   margin-bottom: 0.95rem;
 }
 
@@ -1348,6 +1348,19 @@ p {
 
 .toc a:hover {
   background: var(--surface-soft);
+}
+
+.toc a > span:first-child {
+  min-width: 0;
+}
+
+.toc a time {
+  margin-left: auto;
+  flex: none;
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
 .toc a span:last-child {
@@ -1803,20 +1816,20 @@ code {
     background-position: center, center, 82% top;
   }
 
-  .about-layout {
+  .readme-layout {
     grid-template-columns: 1fr;
   }
 
-  .about-head {
+  .readme-head {
     position: static;
   }
 
-  .about-portrait {
+  .readme-portrait {
     width: min(100%, 20rem);
     margin-inline: auto;
   }
 
-  .about-seal {
+  .readme-seal {
     display: none;
   }
 }

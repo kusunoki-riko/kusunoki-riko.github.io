@@ -6,8 +6,20 @@
       .replace(/>/g, "&gt;");
   }
 
+  function safeLinkHref(href) {
+    if (!href || /[\s"'<>]/.test(href)) return "";
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href) && !/^https?:/i.test(href)) return "";
+    return href;
+  }
+
   function inline(text) {
     return escapeHtml(text)
+      .replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, function (_, label, href) {
+        var safe = safeLinkHref(href);
+        if (!safe) return label;
+        var extra = /^https?:/i.test(safe) ? ' target="_blank" rel="noopener noreferrer"' : "";
+        return '<a href="' + safe + '"' + extra + ">" + label + "</a>";
+      })
       .replace(/\{([^{}|｜]+)[|｜]([^{}]+)\}/g, "<ruby>$1<rt>$2</rt></ruby>")
       .replace(/~~([^~]+)~~/g, "<del>$1</del>")
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
@@ -93,7 +105,7 @@
   }
 
   function articleTitle(anchor) {
-    var title = anchor.querySelector("span");
+    var title = anchor.querySelector("[data-title]") || anchor.querySelector("span");
     return (title ? title.textContent : anchor.textContent).replace(/\s+/g, " ").trim();
   }
 
