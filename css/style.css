@@ -1570,6 +1570,12 @@ p {
   margin-bottom: 1.6rem;
 }
 
+@media (max-width: 1099px) {
+  .blog-read:not(.is-rail-open) .blog-tree {
+    display: none;
+  }
+}
+
 .blog-rail-toggle,
 .blog-group-toggle {
   display: flex;

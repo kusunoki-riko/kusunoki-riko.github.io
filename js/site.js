@@ -145,13 +145,23 @@
     var rail = tree.closest(".blog-read");
     var railToggle = rail ? rail.querySelector(".blog-rail-toggle") : null;
     var body = tree.querySelector(".blog-tree-body");
+    function setRailOpen(open) {
+      railToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      railToggle.setAttribute("aria-label", open ? "收起导航" : "展开导航");
+      var label = railToggle.querySelector(".kicker");
+      if (label) label.textContent = open ? "收起导航" : "展开导航";
+      body.hidden = !open;
+      if (rail) {
+        rail.classList.toggle("is-rail-open", open);
+        rail.classList.toggle("is-rail-closed", !open);
+      }
+    }
+
     if (railToggle && body) {
+      var narrow = window.matchMedia("(max-width: 1099px)").matches;
+      setRailOpen(!narrow);
       railToggle.addEventListener("click", function () {
-        var open = railToggle.getAttribute("aria-expanded") !== "true";
-        railToggle.setAttribute("aria-expanded", open ? "true" : "false");
-        railToggle.setAttribute("aria-label", open ? "收起目录" : "展开目录");
-        body.hidden = !open;
-        if (rail) rail.classList.toggle("is-rail-closed", !open);
+        setRailOpen(railToggle.getAttribute("aria-expanded") !== "true");
       });
     }
     Array.prototype.forEach.call(tree.querySelectorAll(".blog-tree-group"), function (group) {
