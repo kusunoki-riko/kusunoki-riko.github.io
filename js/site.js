@@ -428,6 +428,219 @@
     });
   }
 
+  var COMMENT_API_PUBLIC = "";
+
+  function commentApiBase() {
+    var host = location.hostname;
+    if (host === "127.0.0.1" || host === "localhost") return "http://127.0.0.1:8787";
+    return COMMENT_API_PUBLIC;
+  }
+
+  function commentText(value) {
+    return typeof value === "string" ? value : "";
+  }
+
+  function mergeComments(published, pending, page) {
+    var seen = {};
+    var list = [];
+    function add(item) {
+      if (!item || !item.id || seen[item.id]) return;
+      if (item.page && item.page !== page) return;
+      seen[item.id] = true;
+      list.push(item);
+    }
+    published.forEach(add);
+    pending.forEach(add);
+    list.sort(function (a, b) {
+      var left = commentText(a.time);
+      var right = commentText(b.time);
+      if (left === right) return 0;
+      return left < right ? -1 : 1;
+    });
+    return list;
+  }
+
+  function formatCommentTime(iso) {
+    var match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(commentText(iso));
+    if (!match) return commentText(iso);
+    return match[1] + "." + match[2] + "." + match[3] + " " + match[4] + ":" + match[5];
+  }
+
+  function initComments() {
+    var root = document.querySelector("[data-comments]");
+    if (!root) return;
+    var page = location.pathname;
+    if (page.charAt(page.length - 1) === "/") page += "index.html";
+    if (!/\.html$/.test(page) || page.indexOf("..") !== -1) return;
+
+    var kicker = document.createElement("p");
+    var heading = document.createElement("h2");
+    var list = document.createElement("ol");
+    var empty = document.createElement("p");
+    var slot = document.createElement("div");
+    kicker.className = "kicker";
+    kicker.textContent = "Notes";
+    heading.id = "comments-title";
+    heading.textContent = "留言";
+    list.className = "comment-list";
+    empty.className = "comments-note";
+    empty.textContent = "还没有留言。";
+    root.setAttribute("aria-labelledby", "comments-title");
+    root.appendChild(kicker);
+    root.appendChild(heading);
+    root.appendChild(list);
+    root.appendChild(empty);
+    root.appendChild(slot);
+
+    var published = [];
+    var pending = [];
+
+    function draw() {
+      var comments = mergeComments(published, pending, page);
+      list.textContent = "";
+      comments.forEach(function (item) {
+        var li = document.createElement("li");
+        var meta = document.createElement("div");
+        var name = document.createElement("strong");
+        var time = document.createElement("time");
+        var body = document.createElement("p");
+        meta.className = "comment-meta";
+        name.textContent = commentText(item.nickname) || "匿名";
+        meta.appendChild(name);
+        if (item.authorReply) {
+          var badge = document.createElement("span");
+          badge.className = "comment-author";
+          badge.textContent = "作者";
+          meta.appendChild(badge);
+        }
+        time.dateTime = commentText(item.time);
+        time.textContent = formatCommentTime(item.time);
+        meta.appendChild(time);
+        body.textContent = commentText(item.content);
+        li.appendChild(meta);
+        li.appendChild(body);
+        list.appendChild(li);
+      });
+      empty.hidden = comments.length > 0;
+    }
+
+    function showDown() {
+      slot.textContent = "";
+      var note = document.createElement("p");
+      note.className = "comments-note";
+      note.textContent = "此功能暂不可用哦";
+      slot.appendChild(note);
+    }
+
+    function showForm() {
+      var form = document.createElement("form");
+      var name = document.createElement("input");
+      var body = document.createElement("textarea");
+      var row = document.createElement("div");
+      var count = document.createElement("span");
+      var button = document.createElement("button");
+      var status = document.createElement("p");
+      form.className = "comments-form";
+      name.name = "nickname";
+      name.maxLength = 20;
+      name.required = true;
+      name.placeholder = "昵称，最多 20 字";
+      name.setAttribute("aria-label", "昵称");
+      body.name = "content";
+      body.maxLength = 300;
+      body.required = true;
+      body.placeholder = "纯文字，最多 300 字";
+      body.setAttribute("aria-label", "留言");
+      row.className = "comments-row";
+      count.className = "comments-count";
+      count.textContent = "0 / 300";
+      button.className = "btn btn-primary";
+      button.type = "submit";
+      button.textContent = "写下";
+      status.className = "comments-note";
+      status.hidden = true;
+      row.appendChild(count);
+      row.appendChild(button);
+      form.appendChild(name);
+      form.appendChild(body);
+      form.appendChild(row);
+      form.appendChild(status);
+      body.addEventListener("input", function () {
+        count.textContent = body.value.length + " / 300";
+      });
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        status.hidden = true;
+        button.disabled = true;
+        fetch(commentApiBase() + "/api/comments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            page: page,
+            nickname: name.value,
+            content: body.value
+          })
+        }).then(function (response) {
+          return response.json().then(function (data) {
+            if (!response.ok || !data.comment) throw new Error("save");
+            return data.comment;
+          });
+        }).then(function (comment) {
+          pending.push(comment);
+          body.value = "";
+          count.textContent = "0 / 300";
+          draw();
+        }).catch(function () {
+          status.textContent = "没能存上，再试一次。";
+          status.hidden = false;
+        }).then(function () {
+          button.disabled = false;
+        });
+      });
+      slot.textContent = "";
+      slot.appendChild(form);
+    }
+
+    var jsonUrl = "/comments" + page.replace(/\.html$/, ".json");
+    var staticTask = fetch(jsonUrl).then(function (response) {
+      if (!response.ok) return [];
+      return response.json();
+    }).then(function (data) {
+      return Array.isArray(data) ? data : [];
+    }).catch(function () {
+      return [];
+    });
+
+    var base = commentApiBase();
+    var liveTask = base
+      ? new Promise(function (resolve) {
+          var controller = new AbortController();
+          var timer = setTimeout(function () { controller.abort(); }, 4000);
+          fetch(base + "/api/pending?page=" + encodeURIComponent(page), {
+            cache: "no-store",
+            signal: controller.signal
+          }).then(function (response) {
+            if (!response.ok) throw new Error("down");
+            return response.json();
+          }).then(function (data) {
+            resolve({ ok: true, comments: Array.isArray(data.comments) ? data.comments : [] });
+          }).catch(function () {
+            resolve({ ok: false, comments: [] });
+          }).then(function () {
+            clearTimeout(timer);
+          });
+        })
+      : Promise.resolve({ ok: false, comments: [] });
+
+    Promise.all([staticTask, liveTask]).then(function (parts) {
+      published = parts[0];
+      pending = parts[1].comments;
+      draw();
+      if (parts[1].ok) showForm();
+      else showDown();
+    });
+  }
+
   function init() {
     initImageCdn();
     var updateProgress = initProgress();
@@ -436,6 +649,7 @@
     initBlogTree();
     initLatest();
     initLightbox();
+    initComments();
   }
 
   if (document.readyState === "loading") {

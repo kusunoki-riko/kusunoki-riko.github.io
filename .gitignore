@@ -5,3 +5,5 @@ desktop.ini
 .idea/
 .vscode/
 .preview/
+comment-server/data/
+__pycache__/

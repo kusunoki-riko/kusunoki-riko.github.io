@@ -46,6 +46,20 @@ GitHub Pages 不会在服务器里把 Markdown 转成 HTML。仓库根目录有 
 
 打开 `links/index.html`，在第一列 `.entry-list` 里照着现有卡片再抄一格。上面一行写站点地址，下面一行写站名。外链保留 `target="_blank"` 和 `rel="noopener noreferrer"`。下面单独一行的「友链募集中」链到关于页的社交账号，先留着。
 
+### 留言
+
+关于页、书页、分栏、章节和友链页的下方有留言框。每条留言在 SQLite 的 page 字段记下页面路径，页面只显示自己的。已经写进网站的留言在 `comments/` 里，按页面路径各放一个 JSON。本机还没推送的留言存在 `comment-server/data/comments.sqlite`，这个库不进仓库。
+
+另开一个终端，在网站目录运行：
+
+```bash
+python comment-server/server.py
+```
+
+它只听 `127.0.0.1:8787`。本地预览时页面会连这个地址。正式站要等反向穿透的公网地址，写进 `js/site.js` 里的 `COMMENT_API_PUBLIC`。空着的时候，正式站只显示已经推上去的留言，写下的地方显示「此功能暂不可用哦」。
+
+这个服务开着的时候，每天 21:00（上海时间）会自己把还没打标的留言提交并推到当前分支。电脑或服务当时没开，这些留言就留在库里，下次到点再推。想马上公开，也可以手动运行 `python comment-server/push.py --push`。不加 `--push` 只在本地写出 JSON，不提交，也不打标。推送成功后才打标。作者回复不走网页，在本机运行 `python comment-server/reply.py --page /writing/blog/01.html --content "回复"`。昵称默认是楠理子。
+
 ### 图片与字体
 
 - `images/background.png`：首页封面。宽屏和竖屏都铺在页眉后面，页眉是磨砂的。竖屏不显示页脚，诗和落款沉到底下。

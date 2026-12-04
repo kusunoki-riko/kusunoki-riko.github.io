@@ -1579,6 +1579,19 @@ p {
   color: var(--ink);
 }
 
+.prose .comments p,
+.prose .comments h2 {
+  text-indent: 0;
+}
+
+.prose .comment-list p {
+  margin: 0.45rem 0 0;
+}
+
+.prose .comments-note {
+  margin: 1rem 0 0;
+}
+
 .prose ruby {
   ruby-align: center;
 }
@@ -2170,6 +2183,131 @@ code {
   }
 }
 
+/* ---------- 留言 ---------- */
+
+.comments {
+  margin-top: clamp(2.4rem, 6vw, 4rem);
+  padding-top: clamp(1.6rem, 4vw, 2.4rem);
+  border-top: 1px solid var(--line);
+}
+
+.comments h2 {
+  margin: 0.2rem 0 0;
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 600;
+}
+
+.comment-list {
+  list-style: none;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.comment-list li {
+  padding: 0.95rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.comment-meta {
+  display: flex;
+  gap: 0.7rem;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.comment-meta strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.comment-author {
+  color: var(--seal);
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+}
+
+.comment-list time {
+  margin-left: auto;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.comment-list p {
+  margin: 0.45rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comments-form {
+  margin-top: 1.2rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.comments-form input,
+.comments-form textarea {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-solid);
+  color: var(--ink);
+  font: inherit;
+}
+
+.comments-form textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.comments-form input:focus,
+.comments-form textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.comments-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.comments-count {
+  color: var(--faint);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.comments-note {
+  margin: 1rem 0 0;
+  color: var(--faint);
+}
+
+.comments-form button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.comments-form button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .comments-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 /* ---------- 打印 ---------- */
 
 @media print {
@@ -2210,7 +2348,8 @@ code {
   .chapter-nav,
   .reading-progress,
   .blog-tree,
-  .skip {
+  .skip,
+  .comments-form {
     display: none;
   }
 
