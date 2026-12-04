@@ -123,3 +123,12 @@ def unpushed_ids():
     with connect() as conn:
         rows = conn.execute("SELECT id FROM comments WHERE pushed = 0").fetchall()
     return [row["id"] for row in rows]
+
+
+def has_unpushed_before(moment_iso):
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT 1 FROM comments WHERE pushed = 0 AND created_at <= ? LIMIT 1",
+            (moment_iso,),
+        ).fetchone()
+    return row is not None

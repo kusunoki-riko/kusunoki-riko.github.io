@@ -58,7 +58,7 @@ python comment-server/server.py
 
 它只听 `127.0.0.1:8787`。本地预览时页面会连这个地址。正式站要等反向穿透的公网地址，写进 `js/site.js` 里的 `COMMENT_API_PUBLIC`。空着的时候，正式站只显示已经推上去的留言，写下的地方显示「此功能暂不可用哦」。
 
-这个服务开着的时候，每天 21:00（上海时间）会自己把还没打标的留言提交并推到当前分支。电脑或服务当时没开，这些留言就留在库里，下次到点再推。想马上公开，也可以手动运行 `python comment-server/push.py --push`。不加 `--push` 只在本地写出 JSON，不提交，也不打标。推送成功后才打标。作者回复不走网页，在本机运行 `python comment-server/reply.py --page /writing/blog/01.html --content "回复"`。昵称默认是楠理子。
+登录 Windows 后会自己打开这个服务。服务开着的时候，每天 21:00（上海时间）把还没打标的留言提交并推到当前分支。刚打开时会看最近一次晚上 21:00：要是那次之前写下的留言还没打标，就立刻补推，失败则每 15 分钟再试。想马上公开，也可以手动运行 `python comment-server/push.py --push`。不加 `--push` 只在本地写出 JSON，不提交，也不打标。推送成功后才打标。作者回复不走网页，在本机运行 `python comment-server/reply.py --page /writing/blog/01.html --content "回复"`。昵称默认是楠理子。
 
 ### 图片与字体
 

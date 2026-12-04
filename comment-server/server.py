@@ -3,9 +3,10 @@
 import json
 import re
 import sys
+import socket
 import threading
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import db
@@ -142,29 +143,68 @@ def push_due(now, done_on):
     return (now.hour, now.minute) >= (PUSH_HOUR, PUSH_MINUTE)
 
 
+def last_slot(now):
+    slot = now.replace(hour=PUSH_HOUR, minute=PUSH_MINUTE, second=0, microsecond=0)
+    if now < slot:
+        slot -= timedelta(days=1)
+    return slot
+
+
+def note(message):
+    line = "%s %s" % (db.now_iso(), message)
+    print(line, flush=True)
+    try:
+        path = db.DB_PATH.parent / "server.log"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+    except OSError:
+        pass
+
+
+def already_running():
+    try:
+        with socket.create_connection((HOST, PORT), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
 def push_loop():
     done_on = None
+    told = False
     while True:
         now = datetime.now(db.SHANGHAI)
-        if push_due(now, done_on):
-            try:
-                if push.publish(True) == 0:
-                    done_on = now.date()
-                    time.sleep(30)
-                    continue
-            except Exception as exc:
-                print("今天的留言没推上去：%s" % exc, file=sys.stderr)
-            time.sleep(15 * 60)
+        slot = last_slot(now)
+        missed = db.has_unpushed_before(slot.isoformat(timespec="seconds"))
+        late = missed and (now - slot) > timedelta(minutes=2)
+        if not (late or push_due(now, done_on)):
+            time.sleep(30)
             continue
-        time.sleep(30)
+        if late and not told:
+            note("最近一次 %s 的推送没完成，现在补上。" % slot.strftime("%Y-%m-%d %H:%M"))
+            told = True
+        try:
+            if push.publish(True) == 0:
+                if push_due(now, None):
+                    done_on = now.date()
+                told = False
+                time.sleep(30)
+                continue
+        except Exception as exc:
+            note("留言没推上去：%s" % exc)
+        time.sleep(15 * 60)
 
 
 def main():
+    if already_running():
+        note("留言服务已经在跑，这次不重复开。")
+        return
     db.connect().close()
+    note("留言服务开始。起来先看最近一次晚上 %02d:%02d 的推送。" % (PUSH_HOUR, PUSH_MINUTE))
     threading.Thread(target=push_loop, name="comment-push", daemon=True).start()
     server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print("留言服务在 http://%s:%s" % (HOST, PORT), flush=True)
-    print("服务开着时，每天 %02d:%02d 推送还没打标的留言。" % (PUSH_HOUR, PUSH_MINUTE), flush=True)
+    note("留言服务在 http://%s:%s" % (HOST, PORT))
     server.serve_forever()
 
 
