@@ -872,6 +872,16 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
+.page-head + .entry-list,
+.page-head + .empty-shelf {
+  margin-top: clamp(2.2rem, 5vw, 3.2rem);
+}
+
+.entry-list + .empty-shelf,
+.entry-list + .link-call {
+  margin-top: 1.6rem;
+}
+
 .entry-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
@@ -923,6 +933,19 @@ p {
   font-size: 1.45rem;
   font-weight: 600;
   letter-spacing: 0.04em;
+}
+
+.link-call .entry a {
+  border-color: rgba(216, 180, 106, 0.55);
+  background: var(--seal-soft);
+}
+
+.link-call .entry a:hover {
+  border-color: var(--seal);
+}
+
+.link-call .entry strong {
+  color: var(--seal);
 }
 
 .entry-meta {
