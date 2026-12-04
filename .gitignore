@@ -6,4 +6,5 @@ desktop.ini
 .vscode/
 .preview/
 comment-server/data/
+comment-server/cloudflared.exe
 __pycache__/

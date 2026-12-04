@@ -428,7 +428,7 @@
     });
   }
 
-  var COMMENT_API_PUBLIC = "";
+  var COMMENT_API_PUBLIC = "https://qmlfi-66-90-99-61.free.pinggy.net";
 
   function commentApiBase() {
     var host = location.hostname;
@@ -574,7 +574,7 @@
         button.disabled = true;
         fetch(commentApiBase() + "/api/comments", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-Pinggy-No-Screen": "1" },
           body: JSON.stringify({
             page: page,
             nickname: name.value,
@@ -618,6 +618,7 @@
           var timer = setTimeout(function () { controller.abort(); }, 4000);
           fetch(base + "/api/pending?page=" + encodeURIComponent(page), {
             cache: "no-store",
+            headers: { "X-Pinggy-No-Screen": "1" },
             signal: controller.signal
           }).then(function (response) {
             if (!response.ok) throw new Error("down");
