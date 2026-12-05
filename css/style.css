@@ -935,6 +935,60 @@ p {
   letter-spacing: 0.04em;
 }
 
+.friend-list,
+.friend-list + .link-call {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 880px) {
+  .friend-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.friend-list .entry a {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.95rem;
+  padding: 0.55rem 2.6rem 0.55rem 0.55rem;
+}
+
+.friend-list .entry a::after {
+  top: 50%;
+  right: 1.05rem;
+  transform: translateY(-50%);
+}
+
+.friend-list .entry a:hover::after {
+  transform: translate(2px, calc(-50% - 2px));
+}
+
+.friend-list .entry strong {
+  font-size: 1.3rem;
+}
+
+.friend-mark {
+  width: 4.6rem;
+  height: 4.6rem;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
+.friend-mark.paper {
+  padding: 0.28rem;
+  background: #f3efe6;
+  object-fit: contain;
+}
+
+.friend-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
 .link-call .entry a {
   border-color: rgba(216, 180, 106, 0.55);
   background: var(--seal-soft);
