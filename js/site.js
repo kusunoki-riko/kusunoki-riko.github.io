@@ -428,7 +428,7 @@
     });
   }
 
-  var COMMENT_API_PUBLIC = "https://kusunoki-comments.kusunoki-riko-7456.workers.dev";
+  var COMMENT_API_PUBLIC = "https://comment.kusunoki.cc";
   var COMMENT_NICK_KEY = "kusunoki-comment-nickname";
 
   function commentApiBase() {

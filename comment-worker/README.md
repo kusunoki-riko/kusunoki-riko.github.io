@@ -25,12 +25,12 @@ npx wrangler deploy
 
 `AUTHOR_TOKEN` 自己定一串长密码。它只存在 Cloudflare，不要写进仓库，也不要写进网页。
 
-部署完成后，地址是 `https://kusunoki-comments.kusunoki-riko-7456.workers.dev`。网页里的 `COMMENT_API_PUBLIC` 指向它。
+网页里的 `COMMENT_API_PUBLIC` 指向 `https://comment.kusunoki.cc`。`workers.dev` 那个地址也还在。
 
 作者发言时，昵称一栏填密钥，不要放进网页文件：
 
 ```bash
-curl -X POST https://kusunoki-comments.kusunoki-riko-7456.workers.dev/api/comments ^
+curl -X POST https://comment.kusunoki.cc/api/comments ^
   -H "Content-Type: application/json" ^
   -d "{\"page\":\"/readme.html\",\"nickname\":\"你的密钥\",\"content\":\"回复\"}"
 ```
