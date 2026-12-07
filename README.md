@@ -46,6 +46,10 @@ GitHub Pages 不会在服务器里把 Markdown 转成 HTML。仓库根目录有 
 
 打开 `links/index.html`，在第一列 `.entry-list` 里照着现有卡片再抄一格。上面一行写站点地址，下面一行写站名。外链保留 `target="_blank"` 和 `rel="noopener noreferrer"`。下面单独一行的「友链募集中」链到关于页的社交账号，先留着。
 
+### 留言
+
+留言框在关于页、书页、分栏、章节和友链页下面。后端是 `comment-worker/`，数据库在 Cloudflare D1。访客的昵称最多 20 字。昵称若与作者密钥完全相同，会存成「楠理子」的作者发言，密钥本身不入库。浏览器把上一次写下的昵称记在 localStorage，清空站点数据后才掉。密钥不要写进仓库。
+
 ### 图片与字体
 
 - `images/background.png`：首页封面。宽屏和竖屏都铺在页眉后面，页眉是磨砂的。竖屏不显示页脚，诗和落款沉到底下。

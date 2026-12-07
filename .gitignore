@@ -7,4 +7,5 @@ desktop.ini
 .preview/
 comment-server/data/
 comment-server/cloudflared.exe
+comment-worker/.wrangler/
 __pycache__/

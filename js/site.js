@@ -428,7 +428,8 @@
     });
   }
 
-  var COMMENT_API_PUBLIC = "";
+  var COMMENT_API_PUBLIC = "https://kusunoki-comments.kusunoki-riko-7456.workers.dev";
+  var COMMENT_NICK_KEY = "kusunoki-comment-nickname";
 
   function commentApiBase() {
     var host = location.hostname;
@@ -542,10 +543,14 @@
       var status = document.createElement("p");
       form.className = "comments-form";
       name.name = "nickname";
-      name.maxLength = 20;
+      name.maxLength = 80;
       name.required = true;
-      name.placeholder = "昵称，最多 20 字";
+      name.placeholder = "昵称";
       name.setAttribute("aria-label", "昵称");
+      try {
+        var savedNick = localStorage.getItem(COMMENT_NICK_KEY);
+        if (savedNick) name.value = savedNick;
+      } catch (e) {}
       body.name = "content";
       body.maxLength = 300;
       body.required = true;
@@ -587,6 +592,9 @@
           });
         }).then(function (comment) {
           pending.push(comment);
+          try {
+            localStorage.setItem(COMMENT_NICK_KEY, name.value);
+          } catch (e) {}
           body.value = "";
           count.textContent = "0 / 300";
           draw();
