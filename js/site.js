@@ -441,26 +441,6 @@
     return typeof value === "string" ? value : "";
   }
 
-  function mergeComments(published, pending, page) {
-    var seen = {};
-    var list = [];
-    function add(item) {
-      if (!item || !item.id || seen[item.id]) return;
-      if (item.page && item.page !== page) return;
-      seen[item.id] = true;
-      list.push(item);
-    }
-    published.forEach(add);
-    pending.forEach(add);
-    list.sort(function (a, b) {
-      var left = commentText(a.time);
-      var right = commentText(b.time);
-      if (left === right) return 0;
-      return left < right ? -1 : 1;
-    });
-    return list;
-  }
-
   function formatCommentTime(iso) {
     var match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(commentText(iso));
     if (!match) return commentText(iso);
@@ -493,11 +473,9 @@
     root.appendChild(empty);
     root.appendChild(slot);
 
-    var published = [];
-    var pending = [];
+    var comments = [];
 
     function draw() {
-      var comments = mergeComments(published, pending, page);
       list.textContent = "";
       comments.forEach(function (item) {
         var li = document.createElement("li");
@@ -591,7 +569,7 @@
             return data.comment;
           });
         }).then(function (comment) {
-          pending.push(comment);
+          comments.push(comment);
           try {
             localStorage.setItem(COMMENT_NICK_KEY, name.value);
           } catch (e) {}
@@ -609,43 +587,29 @@
       slot.appendChild(form);
     }
 
-    var jsonUrl = "/comments" + page.replace(/\.html$/, ".json");
-    var staticTask = fetch(jsonUrl).then(function (response) {
-      if (!response.ok) return [];
+    var base = commentApiBase();
+    if (!base) {
+      draw();
+      showDown();
+      return;
+    }
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 4000);
+    fetch(base + "/api/comments?page=" + encodeURIComponent(page), {
+      cache: "no-store",
+      signal: controller.signal
+    }).then(function (response) {
+      if (!response.ok) throw new Error("down");
       return response.json();
     }).then(function (data) {
-      return Array.isArray(data) ? data : [];
-    }).catch(function () {
-      return [];
-    });
-
-    var base = commentApiBase();
-    var liveTask = base
-      ? new Promise(function (resolve) {
-          var controller = new AbortController();
-          var timer = setTimeout(function () { controller.abort(); }, 4000);
-          fetch(base + "/api/pending?page=" + encodeURIComponent(page), {
-            cache: "no-store",
-            signal: controller.signal
-          }).then(function (response) {
-            if (!response.ok) throw new Error("down");
-            return response.json();
-          }).then(function (data) {
-            resolve({ ok: true, comments: Array.isArray(data.comments) ? data.comments : [] });
-          }).catch(function () {
-            resolve({ ok: false, comments: [] });
-          }).then(function () {
-            clearTimeout(timer);
-          });
-        })
-      : Promise.resolve({ ok: false, comments: [] });
-
-    Promise.all([staticTask, liveTask]).then(function (parts) {
-      published = parts[0];
-      pending = parts[1].comments;
+      comments = Array.isArray(data.comments) ? data.comments : [];
       draw();
-      if (parts[1].ok) showForm();
-      else showDown();
+      showForm();
+    }).catch(function () {
+      draw();
+      showDown();
+    }).then(function () {
+      clearTimeout(timer);
     });
   }
 
