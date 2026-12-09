@@ -27,7 +27,7 @@ python -m http.server 8080
 
 ## 改内容
 
-名字出现在每一页的页眉、页脚和标题里。要换笔名，在项目里搜索「楠理子」一起替换。站名旁的小头像是 `images/icon.png`；首页和关于页的篆书「楠」印是 `images/seal-nan.png`；`favicon.svg` 里还有一个「理」字，换名时也一起改。
+名字出现在每一页的页眉、页脚和标题里。要换笔名，在项目里搜索「楠理子」一起替换。站名旁的小头像是 `images/icon-300.png`；首页和关于页的篆书「楠」印是 `images/seal-nan.png`；`favicon.svg` 里还有一个「理」字，换名时也一起改。
 
 颜色在 `css/style.css` 最上面的 `:root`。大标题用 `--serif`，正文用 `--sans`，改这两个变量就能换字体。
 
@@ -52,9 +52,9 @@ GitHub Pages 不会在服务器里把 Markdown 转成 HTML。仓库根目录有 
 
 ### 图片与字体
 
-- `images/background.png`：首页封面。宽屏和竖屏都铺在页眉后面，页眉是磨砂的。竖屏不显示页脚，诗和落款沉到底下。
-- `images/portrait.jpg`：以前放在首页右侧的立绘，封面改版后首页不再引用。
-- `images/icon.png`：页眉的小头像和浏览器图标。
+- `images/background.jpg`：首页封面。宽屏和竖屏都铺在页眉后面，页眉是磨砂的。竖屏不显示页脚，诗和落款沉到底下。
+- `images/portrait.png`（及 `portrait-300.png`、`portrait-600.png`）：关于页左侧立绘，通过 `srcset` / `sizes` 按屏幕宽度与像素密度自动选择。
+- `images/icon-300.png`：页眉的小头像和浏览器图标。
 - `images/seal-nan.png`：篆书「楠」印的透明 PNG，首页与关于页共用。想换字，重新渲染一张同名图片即可。
 
 全站字体是霞鹜文楷，通过 jsDelivr 引入。正式站 `kusunoki-riko.github.io` 上的图片和 `js/site.js` 也会改由 jsDelivr 读取。HTML 里图片仍写相对路径，脚本按域名选择地址，本地预览不受影响。jsDelivr 按分支缓存，新文件第一次打开时由它去 GitHub 取，改过的同名文件最多要等大约 12 小时。

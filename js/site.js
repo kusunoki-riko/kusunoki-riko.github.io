@@ -384,11 +384,26 @@
     });
   }
 
+  function cdnSrcset(srcset) {
+    return srcset.split(",").map(function (entry) {
+      var parts = entry.trim().split(/\s+/);
+      if (!parts[0]) return entry;
+      parts[0] = cdnUrl(parts[0]);
+      return parts.join(" ");
+    }).join(", ");
+  }
+
   function initImageCdn() {
     if (location.hostname !== "kusunoki-riko.github.io") return;
     Array.prototype.forEach.call(document.images, function (img) {
+      var srcset = img.getAttribute("srcset");
+      if (srcset) img.setAttribute("srcset", cdnSrcset(srcset));
       var src = img.getAttribute("src");
       if (src) img.src = cdnUrl(src);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("picture source[srcset]"), function (source) {
+      var srcset = source.getAttribute("srcset");
+      if (srcset) source.setAttribute("srcset", cdnSrcset(srcset));
     });
     Array.prototype.forEach.call(document.styleSheets, function (sheet) {
       try {
