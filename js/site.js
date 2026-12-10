@@ -443,6 +443,166 @@
     });
   }
 
+  function isMobileDevice() {
+    if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|HarmonyOS|Mobile/i.test(navigator.userAgent)) {
+      return true;
+    }
+    return Boolean(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+  }
+
+  function fallbackCopyText(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "-9999px";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, area.value.length);
+    var ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (error) {
+      ok = false;
+    }
+    area.remove();
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () {
+        return true;
+      }).catch(function () {
+        return fallbackCopyText(text);
+      });
+    }
+    return Promise.resolve(fallbackCopyText(text));
+  }
+
+  var toastNode = null;
+  var toastTimer = 0;
+
+  function showToast(message) {
+    if (!toastNode) {
+      toastNode = document.createElement("div");
+      toastNode.className = "site-toast";
+      toastNode.setAttribute("role", "status");
+      toastNode.setAttribute("aria-live", "polite");
+    }
+    var host = document.querySelector("dialog[open]") || document.body;
+    if (toastNode.parentNode !== host) host.appendChild(toastNode);
+    toastNode.textContent = message;
+    toastNode.classList.remove("is-visible");
+    void toastNode.offsetWidth;
+    toastNode.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastNode.classList.remove("is-visible");
+    }, 2400);
+  }
+
+  function initQqCard() {
+    var link = document.querySelector("[data-qq]");
+    if (!link) return;
+    var qq = link.getAttribute("data-qq") || "";
+    var qrPath = link.getAttribute("data-qq-qr") || "";
+    var shortHref = link.getAttribute("href") || "";
+    var dialog = null;
+
+    function openQrDialog() {
+      if (!dialog) {
+        dialog = document.createElement("dialog");
+        dialog.className = "qr-dialog";
+        dialog.setAttribute("aria-labelledby", "qq-qr-title");
+
+        var card = document.createElement("div");
+        card.className = "qr-dialog-card";
+
+        var close = document.createElement("button");
+        close.type = "button";
+        close.className = "photo-lightbox-close";
+        close.setAttribute("aria-label", "关闭");
+        close.textContent = "×";
+
+        var kicker = document.createElement("p");
+        kicker.className = "kicker";
+        kicker.textContent = "QQ";
+
+        var title = document.createElement("h3");
+        title.id = "qq-qr-title";
+        title.className = "qr-dialog-title";
+        title.textContent = "扫码添加 QQ";
+
+        var img = document.createElement("img");
+        img.className = "qr-dialog-img";
+        img.src = cdnUrl(qrPath);
+        img.alt = "QQ 二维码";
+        img.width = 240;
+        img.height = 240;
+
+        var note = document.createElement("p");
+        note.className = "qr-dialog-note";
+        note.textContent = "QQ 号：" + qq;
+
+        var actions = document.createElement("div");
+        actions.className = "qr-dialog-actions";
+
+        var copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn btn-primary";
+        copyBtn.textContent = "复制 QQ 号";
+        copyBtn.addEventListener("click", function () {
+          copyText(qq).then(function (ok) {
+            showToast(ok ? "已复制 QQ 号：" + qq : "请手动复制 QQ 号：" + qq);
+          });
+        });
+
+        actions.appendChild(copyBtn);
+
+        if (shortHref) {
+          var openLink = document.createElement("a");
+          openLink.className = "btn btn-ghost";
+          openLink.href = shortHref;
+          openLink.target = "_blank";
+          openLink.rel = "noopener noreferrer";
+          openLink.textContent = "打开短链";
+          actions.appendChild(openLink);
+        }
+
+        card.appendChild(close);
+        card.appendChild(kicker);
+        card.appendChild(title);
+        card.appendChild(img);
+        card.appendChild(note);
+        card.appendChild(actions);
+        dialog.appendChild(card);
+        document.body.appendChild(dialog);
+
+        close.addEventListener("click", function () {
+          dialog.close();
+        });
+        dialog.addEventListener("click", function (event) {
+          if (event.target === dialog) dialog.close();
+        });
+      }
+      dialog.showModal();
+    }
+
+    link.addEventListener("click", function (event) {
+      if (isMobileDevice()) {
+        copyText(qq).then(function (ok) {
+          showToast(ok ? "已复制 QQ 号：" + qq : "QQ 号：" + qq);
+        });
+        return;
+      }
+      if (!qrPath) return;
+      event.preventDefault();
+      openQrDialog();
+    });
+  }
+
   var COMMENT_API_PUBLIC = "https://comment.kusunoki.cc";
   var COMMENT_NICK_KEY = "kusunoki-comment-nickname";
 
@@ -636,6 +796,7 @@
     initBlogTree();
     initLatest();
     initLightbox();
+    initQqCard();
     initComments();
   }
 
